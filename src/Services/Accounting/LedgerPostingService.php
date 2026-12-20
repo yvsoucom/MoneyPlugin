@@ -28,6 +28,7 @@ final class LedgerPostingService
      * @return array{id:int, transaction_uuid:string, status:string, reused:bool}
      */
     public function post(
+        CoreUserContext $actor,
         string $idempotencyKey,
         string $transactionType,
         array $entries,
@@ -50,10 +51,11 @@ final class LedgerPostingService
         );
 
         return $connection->transaction(function () use (
-            $connection, $idempotencyKey, $transactionType, $normalized,
+            $connection, $actor, $idempotencyKey, $transactionType, $normalized,
             $sourceType, $sourceReference, $description
         ): array {
             $existing = $connection->table('moneyplugin_ledger_transactions')
+                ->where('core_user_id', $actor->coreUserId)
                 ->where('idempotency_key', $idempotencyKey)
                 ->lockForUpdate()
                 ->first();
@@ -92,6 +94,7 @@ final class LedgerPostingService
             $accountIds = array_values(array_unique(array_column($normalized, 'account_id')));
             $accounts = $connection->table('moneyplugin_accounts')
                 ->whereIn('id', $accountIds)
+                ->where('core_user_id', $actor->coreUserId)
                 ->lockForUpdate()
                 ->get(['id', 'currency', 'status'])
                 ->keyBy('id');
@@ -109,6 +112,7 @@ final class LedgerPostingService
 
             $transactionId = $connection->table('moneyplugin_ledger_transactions')->insertGetId([
                 'transaction_uuid' => (string) Str::uuid(),
+                'core_user_id' => $actor->coreUserId,
                 'idempotency_key' => $idempotencyKey,
                 'transaction_type' => $transactionType,
                 'status' => 'pending',
