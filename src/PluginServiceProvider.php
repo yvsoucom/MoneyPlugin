@@ -45,7 +45,9 @@ class PluginServiceProvider extends ServiceProvider
             require __DIR__ . '/../routes/routes.php';
         });
 
-        $this->loadMigrationsFrom(__DIR__ . '/../database/migrations');
+        // Load only the isolated financial schema. Historical migrations in the parent
+        // directory are retained for reference and must never be auto-run.
+        $this->loadMigrationsFrom(__DIR__ . '/../database/migrations/isolated');
 
         $this->publishes([
             __DIR__ . '/../config/alipay.php' => config_path('alipay.php'),
