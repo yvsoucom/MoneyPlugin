@@ -12,6 +12,8 @@ declare(strict_types=1);
 
 namespace Plugins\MoneyPlugin\src\Services\Accounting;
 
+use Plugins\MoneyPlugin\src\Services\MoneyPluginDatabase;
+
 use Illuminate\Database\Connection;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -83,17 +85,6 @@ final class FinancialAccountService
 
     private function connection(): Connection
     {
-        $name = config('moneyplugin.database.connection');
-        $default = config('database.default');
-
-        if (!is_string($name) || $name === '' || $name === $default) {
-            throw new LogicException('MoneyPlugin requires an explicitly configured, non-default database connection.');
-        }
-
-        try {
-            return DB::connection($name);
-        } catch (\Throwable $exception) {
-            throw new RuntimeException('MoneyPlugin database connection is unavailable.', 0, $exception);
-        }
+        return app(MoneyPluginDatabase::class)->connection();
     }
 }
