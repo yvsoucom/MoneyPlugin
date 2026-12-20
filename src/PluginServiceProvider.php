@@ -25,47 +25,33 @@
  * GPL License: https://www.gnu.org/licenses/gpl-3.0.html
  */
 
+declare(strict_types=1);
 
-namespace Plugins\MoneyPlugin\src;
+namespace Plugins\\MoneyPlugin\\src;
 
-use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Blade;
-class PluginServiceProvider extends ServiceProvider
+use Illuminate\\Support\\ServiceProvider;
+
+/**
+ * Legacy provider kept inert.
+ *
+ * Runtime flags and enabled.flag are configuration, not proof of isolation.
+ * Do not register legacy web routes, views, migrations, or payment callbacks
+ * from this provider. The future isolated runtime must expose reviewed REST
+ * endpoints through a separate bootstrap after its identity and DB boundaries
+ * have been independently verified.
+ */
+final class PluginServiceProvider extends ServiceProvider
 {
-    public function boot()
+    public function register(): void
     {
-        // Core must never boot plugin routes, views, or services in-process.
-        // Only the future isolated runtime may opt in after its boundary is verified.
-        if (config('moneyplugin.runtime.isolated', false) !== true
-            || config('moneyplugin.runtime.routes_enabled', false) !== true) {
-            return;
-        }
-
-        // Check for enabled.flag file
-        if (!file_exists(__DIR__ . '/../enabled.flag')) {
-            return; // ❌ Plugin is disabled
-        }
-        // Example: views
-        $this->loadViewsFrom(__DIR__ . '/../resources/views', 'MoneyPlugin');
-        Route::middleware('web')->group(function () {
-            require __DIR__ . '/../routes/routes.php';
-        });
-
-        // Do not register migrations with the host Laravel migration repository.
-        // The isolated runtime must invoke database/migrations/isolated explicitly
-        // using its dedicated MoneyPlugin database connection.
-
-        $this->publishes([
-            __DIR__ . '/../config/alipay.php' => config_path('alipay.php'),
-            __DIR__ . '/../config/wechatpay.php' => config_path('wechatpay.php'),
-        ]);
+        // Configuration may be read by isolated unit tests; no services/routes
+        // are bound into the host application's container.
+        $this->mergeConfigFrom(__DIR__ . '/../config/moneyplugin.php', 'moneyplugin');
     }
 
-    public function register()
+    public function boot(): void
     {
-        // Payment processing remains disabled unless an operator explicitly enables
-        // the reviewed feature flag in the isolated runtime configuration.
-        $this->mergeConfigFrom(__DIR__ . '/../config/moneyplugin.php', 'moneyplugin');
+        // Fail closed even if moneyplugin.runtime.* or enabled.flag is set.
+        // A boolean in plugin-controlled configuration cannot attest isolation.
     }
 }
