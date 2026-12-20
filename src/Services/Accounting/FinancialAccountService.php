@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace Plugins\MoneyPlugin\src\Services\Accounting;
 
+use Plugins\MoneyPlugin\src\Services\CoreUserContext;
 use Plugins\MoneyPlugin\src\Services\MoneyPluginDatabase;
 
 use Illuminate\Database\Connection;
@@ -28,9 +29,9 @@ final class FinancialAccountService
      *
      * @return array{id:int, core_user_id:string, account_code:string, currency:string, status:string}
      */
-    public function openForCoreUser(string $coreUserId, string $accountCode, string $currency): array
+    public function openForCoreUser(CoreUserContext $coreUser, string $accountCode, string $currency): array
     {
-        $coreUserId = trim($coreUserId);
+        $coreUserId = $coreUser->coreUserId;
         $accountCode = trim($accountCode);
         $currency = strtoupper(trim($currency));
 
