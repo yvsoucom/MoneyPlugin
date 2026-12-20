@@ -10,10 +10,10 @@
  */
 declare(strict_types=1);
 
-namespace Plugins\\MoneyPlugin\\src\\Services;
+namespace Plugins\MoneyPlugin\src\Services;
 
-use Illuminate\\Database\\Connection;
-use Illuminate\\Support\\Facades\\DB;
+use Illuminate\Database\Connection;
+use Illuminate\Support\Facades\DB;
 use LogicException;
 
 final class MoneyPluginDatabase
