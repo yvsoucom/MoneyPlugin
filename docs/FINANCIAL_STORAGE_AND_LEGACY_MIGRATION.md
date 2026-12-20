@@ -79,3 +79,31 @@ broker, isolated migration runner, authenticated Core gateway, immutable
 balanced-ledger posting service, provider-specific webhook verification,
 idempotent settlement, reconciliation, and acceptance tests are implemented
 and verified.
+
+
+## Core identity and cross-server delegation boundary
+
+MoneyPlugin must not receive or forward a user's ordinary Core bearer token.
+The same shared Core delegation contract applies whether MoneyPlugin runs on
+the Core host, in a separate container, or on a different physical server.
+
+The intended flow is a short-lived, single-use Core handoff code followed by
+redemption by the MoneyPlugin server using its own supervisor-provisioned
+identity (prefer per-plugin mutual TLS). Core then issues a short-lived token
+for the Core API, bound to the authenticated MoneyPlugin server, Core user
+subject, approved MoneyPlugin scopes, optional domain context, and verified
+runtime generation. Every Core request must prove the same server identity;
+a plugin ID header is not proof. Core rechecks current user status, scopes,
+domain membership, and object-level authorization on every request.
+
+MoneyPlugin scopes must be explicitly defined by Core and must not grant
+direct access to Core financial tables. Background jobs use a separate
+MoneyPlugin service identity and never impersonate a user. Delegated token
+values, handoff codes, and private server credentials must not be logged,
+stored in MoneyPlugin tables, or exposed to the browser.
+
+The shared contract is documented in the Core repository at
+`docs/plugins/PLUGIN_DELEGATION_AND_IDENTITY.md`. Its endpoints and the
+required trusted remote server-identity lifecycle are not implemented yet.
+Consequently MoneyPlugin remains inactive, payment processing remains
+disabled, and no Core user bearer token may be forwarded to MoneyPlugin.
