@@ -41,6 +41,20 @@ This inventory records the legacy schema observed in the existing MoneyPlugin br
 
 The current Core API v1 exposes user-oriented bearer-token scopes such as `users.read`, but the inspected route/controller set does not provide a MoneyPlugin-specific identity context, financial export, or account/balance contract. Do not work around this by sharing Core database credentials or storing a user's bearer token as a plugin-wide credential. Before replacing legacy SQL calls, define a Core-owned REST boundary that provides the minimum authenticated actor reference and the explicitly authorized read-only migration/export data needed by MoneyPlugin. Keep financial writes owned by MoneyPlugin.
 
+### Direct SQL footprint in AccountingService
+
+A static inventory of the current `src/Services/Accounting/AccountingService.php` found 134 `DB::table()` calls across 13 methods:
+
+| Method | Direct table dependencies |
+| --- | --- |
+| `semRecharge`, `directMoneyPay` | `alipay` |
+| `rechargetransactionAccountingPayPal`, `rechargeTransactionAccounting`, `chargetransactionAccounting`, `moneypayTransactionAccounting`, `donationBrokerageTransactionAccounting`, `moneypayBrokerageTransactionAccounting` | `account`, `savingslog`, `platformbalance`, `psubbalance`, `psavingslog`, `yzwp_alipay` |
+| `donationPlatformTransactionAccounting` | `platformbalance`, `psubbalance`, `psavingslog`, `yzwp_alipay` |
+| `paysemansactionAccounting`, `bonussemansactionAccounting` | `account`, `savingslog`, `platformbalance`, `psubbalance`, `psavingslog` |
+| `sempaybrokeragetransactionAccounting`, `semtransfertransactionAccounting` | `account`, `savingslog`, `platformbalance`, `psubbalance`, `psavingslog` |
+
+The `alipay` reads and `yzwp_alipay.paychecked` writes are payment-order/provider integration dependencies; the remaining tables are Core-owned account and accounting data. Replacement must be method-by-method against reviewed REST contracts and plugin-owned ledger postings. Do not bulk-rewrite the service or preserve the old SQL through a fallback connection.
+
 ## Implementation blockers
 
 - Existing `AccountingService` still directly queries Core tables (`account`, `savingslog`, `platformbalance`, `psubbalance`, `psavingslog`, and `alipay` / `yzwp_alipay`). Replace this with plugin-owned repositories/services and explicit Core REST contracts before activation.
