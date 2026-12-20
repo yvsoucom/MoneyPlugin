@@ -1,0 +1,40 @@
+name: MoneyPlugin isolation checks
+
+on:
+  push:
+    branches:
+      - dev-4
+      - feature/standalone-dev-runtime
+  pull_request:
+    branches:
+      - dev-4
+
+permissions:
+  contents: read
+
+jobs:
+  php-syntax:
+    name: PHP syntax for isolated boundary
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+      - name: Check isolated services, migration, provider, and quarantined routes
+        run: |
+          set -eu
+          for file in \
+            runtime/router.php \
+            src/Services/MoneyPluginDatabase.php \
+            src/Services/Accounting/FinancialAccountService.php \
+            src/Services/Accounting/LedgerPostingService.php \
+            src/PluginServiceProvider.php \
+            database/migrations/isolated/2026_12_20_000000_create_moneyplugin_financial_foundation.php \
+            routes/routes.php \
+            tests/Unit/MoneyPluginDatabaseTest.php \
+            tests/Unit/CoreApiClientTest.php \
+            tests/Unit/CoreUserContextTest.php
+          do
+            php -l "$file"
+          done
