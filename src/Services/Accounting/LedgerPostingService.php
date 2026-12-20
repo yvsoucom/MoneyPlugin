@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace Plugins\MoneyPlugin\src\Services\Accounting;
 
+use Plugins\MoneyPlugin\src\Services\CoreUserContext;
 use Plugins\MoneyPlugin\src\Services\MoneyPluginDatabase;
 
 use Illuminate\Database\Connection;
