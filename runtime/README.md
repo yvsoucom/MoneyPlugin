@@ -1,6 +1,6 @@
 # MoneyPlugin standalone development runtime
 
-This is an isolated process/database smoke-test scaffold with the Core delegation boundary wired in. It is not yet the completed financial application API.
+MoneyPlugin runs in a separate PHP process with its own PostgreSQL database. It has no Core database connection. Every request is authenticated by a short-lived delegation credential, introspected by Core, and scoped to the Core user subject returned by Core.
 
 ## Start
 
@@ -9,17 +9,24 @@ CORE_API_BASE_URL=https://core.example.com docker compose -f docker-compose.dev.
 curl http://127.0.0.1:8082/healthz
 ```
 
-The app container is a separate PHP process and PostgreSQL runs in its own named volume. No Core database connection is configured or mounted. Set `CORE_API_BASE_URL` to the HTTPS origin of Core; the runtime verifies TLS and introspects every delegated request with Core.
+Set `CORE_API_BASE_URL` to the HTTPS Core origin. TLS peer and hostname verification are enabled. Override the development database password outside local development.
 
-## Current REST contract
+## Implemented REST operations
 
-- `POST /api/v1/core/shortcodes/render` requires the `shortcodes.render` delegation scope.
-- `POST /api/v1/core/filters/apply` requires the `filters.apply` delegation scope.
-- Both operations verify the opaque bearer credential against `POST /api/v1/plugins/moneyplugin/introspect`.
-- The credential is audience-bound to `moneyplugin`; the runtime rejects other audiences and missing scopes.
-- Both business operations currently return `503 business_handler_not_ready`. Account, ledger, balance and payment handlers remain disabled.
+- `POST /api/v1/core/shortcodes/render` requires `shortcodes.render`.
+  - `tag: account-summary` returns the authenticated Core user's own account identifiers, currencies, and statuses.
+- `POST /api/v1/core/filters/apply` requires `filters.apply`.
+  - `tag: account-count` returns the authenticated Core user's own account count.
+- The runtime rejects unknown tags, wrong audiences, missing scopes, invalid JSON, and oversized requests.
+- The minimum account and ledger tables are initialized in the MoneyPlugin database if absent.
 
-Health readiness proves process/database connectivity only. It does not attest financial API readiness. Keep Core's MoneyPlugin instance disabled until financial handlers, payment signature verification, replay protection, idempotent settlement and end-to-end tests are complete. Never pass a browser's personal Core bearer token to this container.
+The Core subject ID comes only from successful Core introspection. It is not accepted from shortcode attributes or request data.
+
+## Not enabled yet
+
+Account provisioning/mutation, ledger posting, balance calculation, payment orders, provider callbacks, settlement, refunds, and legacy financial-data import remain disabled. Although isolated Laravel service foundations exist, they are not loaded by this minimal runtime. No payment or ledger mutation endpoint is exposed.
+
+Keep the Core MoneyPlugin instance disabled until the full plugin-to-Core authorization contract, immutable ledger posting, idempotent settlement, webhook signature verification, and reconciliation tests are complete.
 
 ## Stop
 
