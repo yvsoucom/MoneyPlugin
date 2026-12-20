@@ -34,7 +34,7 @@ return new class extends Migration
             $table->uuid('transaction_uuid')->unique();
             $table->string('idempotency_key', 191)->unique();
             $table->string('transaction_type', 48);
-            $table->string('status', 24)->default('posted');
+            $table->string('status', 24)->default('pending');
             $table->string('source_type', 48)->nullable();
             $table->string('source_reference', 191)->nullable();
             $table->string('description', 500)->nullable();
@@ -48,11 +48,13 @@ return new class extends Migration
             $table->unsignedBigInteger('ledger_transaction_id');
             $table->unsignedBigInteger('account_id');
             $table->char('currency', 3);
-            $table->bigInteger('amount_minor');
+            $table->unsignedBigInteger('amount_minor');
             $table->string('entry_side', 6);
             $table->timestamps();
             $table->index(['ledger_transaction_id', 'account_id'], 'mp_entries_tx_account_idx');
             $table->index(['account_id', 'currency', 'id'], 'mp_entries_account_currency_idx');
+            $table->foreign('ledger_transaction_id', 'mp_entries_tx_fk')->references('id')->on('moneyplugin_ledger_transactions')->restrictOnDelete();
+            $table->foreign('account_id', 'mp_entries_account_fk')->references('id')->on('moneyplugin_accounts')->restrictOnDelete();
         });
 
         Schema::create('moneyplugin_payment_orders', function (Blueprint $table): void {
@@ -85,6 +87,7 @@ return new class extends Migration
             $table->timestamps();
             $table->unique(['provider', 'provider_event_id'], 'mp_payment_events_provider_event_uq');
             $table->index(['processing_status', 'received_at'], 'mp_payment_events_status_idx');
+            $table->foreign('payment_order_id', 'mp_payment_events_order_fk')->references('id')->on('moneyplugin_payment_orders')->restrictOnDelete();
         });
 
         Schema::create('moneyplugin_legacy_import_batches', function (Blueprint $table): void {
@@ -115,6 +118,8 @@ return new class extends Migration
             $table->timestamps();
             $table->unique(['batch_id', 'source_table', 'source_primary_key'], 'mp_legacy_rows_source_uq');
             $table->index(['batch_id', 'status'], 'mp_legacy_rows_batch_status_idx');
+            $table->foreign('batch_id', 'mp_legacy_rows_batch_fk')->references('id')->on('moneyplugin_legacy_import_batches')->restrictOnDelete();
+            $table->foreign('target_transaction_id', 'mp_legacy_rows_target_tx_fk')->references('id')->on('moneyplugin_ledger_transactions')->restrictOnDelete();
         });
     }
 
