@@ -116,7 +116,8 @@ function ensureFinancialTables(PDO $db): void
         "CREATE TABLE IF NOT EXISTS moneyplugin_ledger_transactions (
             id BIGSERIAL PRIMARY KEY,
             transaction_uuid UUID NOT NULL UNIQUE,
-            idempotency_key VARCHAR(191) NOT NULL UNIQUE,
+            core_user_id VARCHAR(191) NOT NULL,
+            idempotency_key VARCHAR(191) NOT NULL,
             transaction_type VARCHAR(48) NOT NULL,
             status VARCHAR(24) NOT NULL DEFAULT 'pending',
             source_type VARCHAR(48) NULL,
@@ -124,7 +125,8 @@ function ensureFinancialTables(PDO $db): void
             description VARCHAR(500) NULL,
             posted_at TIMESTAMP NULL,
             created_at TIMESTAMP NULL,
-            updated_at TIMESTAMP NULL
+            updated_at TIMESTAMP NULL,
+            CONSTRAINT mp_ledger_owner_idempotency_uq UNIQUE (core_user_id, idempotency_key)
         )"
     );
     $db->exec(
