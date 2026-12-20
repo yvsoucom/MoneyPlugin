@@ -177,7 +177,11 @@ final class LedgerPostingService
             if (!in_array($side, ['debit', 'credit'], true)) {
                 throw new InvalidArgumentException('Entry side must be debit or credit.');
             }
-            $totals[$currency][$side] = ($totals[$currency][$side] ?? 0) + $entry['amount_minor'];
+            $currentTotal = $totals[$currency][$side] ?? 0;
+            if ($entry['amount_minor'] > PHP_INT_MAX - $currentTotal) {
+                throw new InvalidArgumentException('Ledger total exceeds the supported integer minor-unit range.');
+            }
+            $totals[$currency][$side] = $currentTotal + $entry['amount_minor'];
         }
 
         foreach ($totals as $currency => $sides) {
