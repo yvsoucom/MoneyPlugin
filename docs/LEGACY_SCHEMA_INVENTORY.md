@@ -26,6 +26,12 @@ This inventory records the legacy schema observed in the existing MoneyPlugin br
 | `MoneyPlugin_psubbalance` | Old migration defines composite `paytype/cashtype` and floating aggregates. | Historical schema only; not the Core `psubbalance` schema. |
 | `MoneyPlugin_prate`, `MoneyPlugin_ppaytype`, `moneyplugin_currencytype` | Old configuration/rate tables use floats or integer currency/payment-type identifiers. | Preserve as reference data. Currency codes, precision, effective dates, and payment semantics require explicit reviewed mappings. |
 
+## New plugin-owned services
+
+- `FinancialAccountService` provisions accounts only in the explicitly configured MoneyPlugin connection. It accepts an opaque Core user reference; it does not look up usernames or query Core.
+- `LedgerPostingService` posts balanced entries only to MoneyPlugin-owned ledger tables. It validates positive integer minor units, currency balance, open account state, and idempotency-key reuse.
+- Both services fail closed unless `MONEYPLUGIN_DB_CONNECTION` names a configured connection different from Laravel's default connection. Do not point the plugin connection at Core.
+
 ## Import rules
 
 1. Use a read-only Core export or Core-authorized API. Never give the plugin Core database credentials.
