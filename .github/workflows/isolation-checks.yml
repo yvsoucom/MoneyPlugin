@@ -31,7 +31,9 @@ jobs:
             src/PluginServiceProvider.php \
             database/migrations/isolated/2026_12_20_000000_create_moneyplugin_financial_foundation.php \
             routes/routes.php \
-            tests/Unit/MoneyPluginDatabaseTest.php
+            tests/Unit/MoneyPluginDatabaseTest.php \\
+            tests/Unit/CoreApiClientTest.php \\
+            tests/Unit/CoreUserContextTest.php
           do
             php -l "$file"
           done
