@@ -37,6 +37,10 @@ This inventory records the legacy schema observed in the existing MoneyPlugin br
 7. Reconcile per-user/per-currency and platform totals; record rejected rows and reasons. Cut over only after a write freeze or complete change capture and signed reconciliation.
 8. Do not enable payment processing, automatic import, or plugin activation as a consequence of this inventory or migration isolation.
 
+## Core REST contract gap
+
+The current Core API v1 exposes user-oriented bearer-token scopes such as `users.read`, but the inspected route/controller set does not provide a MoneyPlugin-specific identity context, financial export, or account/balance contract. Do not work around this by sharing Core database credentials or storing a user's bearer token as a plugin-wide credential. Before replacing legacy SQL calls, define a Core-owned REST boundary that provides the minimum authenticated actor reference and the explicitly authorized read-only migration/export data needed by MoneyPlugin. Keep financial writes owned by MoneyPlugin.
+
 ## Implementation blockers
 
 - Existing `AccountingService` still directly queries Core tables (`account`, `savingslog`, `platformbalance`, `psubbalance`, `psavingslog`, and `alipay` / `yzwp_alipay`). Replace this with plugin-owned repositories/services and explicit Core REST contracts before activation.
