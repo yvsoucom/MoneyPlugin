@@ -71,7 +71,11 @@ final class LedgerPostingService
                     <=> [$b['account_id'], $b['currency'], $b['side'], $b['amount_minor']]
                 );
 
-                if ($existing->transaction_type !== $transactionType || $existingEntries !== $normalized) {
+                if ($existing->transaction_type !== $transactionType
+                    || $existing->source_type !== $sourceType
+                    || $existing->source_reference !== $sourceReference
+                    || $existing->description !== $description
+                    || $existingEntries !== $normalized) {
                     throw new LogicException('Idempotency key was already used for a different ledger posting.');
                 }
 
