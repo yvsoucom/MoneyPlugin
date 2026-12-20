@@ -96,6 +96,8 @@ Route::prefix('plugins')->name('plugins.')->group(function () {
 
         });
 
+        // Payment and provider callbacks are not registered by default.
+        if (config('moneyplugin.payments.enabled', false) === true) {
         Route::middleware(['auth'])->group(function () {
 
             Route::prefix('pay')->name('pay.')->group(function () {
@@ -146,6 +148,7 @@ Route::prefix('plugins')->name('plugins.')->group(function () {
         Route::post('/webhook/payment', [WebhookController::class, 'handle']);
 
         Route::get('/shortcode/paysem', [PaySemController::class, 'handle'])->name('shortcode.paysem');
+        }
 
     });
 });

@@ -57,6 +57,8 @@ class PluginServiceProvider extends ServiceProvider
 
     public function register()
     {
-        //
+        // Payment processing remains disabled unless an operator explicitly enables
+        // the reviewed feature flag in the isolated runtime configuration.
+        $this->mergeConfigFrom(__DIR__ . '/../config/moneyplugin.php', 'moneyplugin');
     }
 }
