@@ -1,0 +1,38 @@
+name: moneyplugin-dev
+services:
+  app:
+    build:
+      context: .
+      dockerfile: runtime/Dockerfile
+    environment:
+      APP_ENV: local
+      PLUGIN_NAME: moneyplugin
+      PLUGIN_PORT: "8082"
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_DATABASE: moneyplugin
+      DB_USERNAME: moneyplugin
+      DB_PASSWORD: ${MONEYPLUGIN_DB_PASSWORD:-moneyplugin-local-only}
+      MONEYPLUGIN_PAYMENTS_ENABLED: "false"
+    ports:
+      - "${MONEYPLUGIN_PORT:-8082}:8082"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: moneyplugin
+      POSTGRES_USER: moneyplugin
+      POSTGRES_PASSWORD: ${MONEYPLUGIN_DB_PASSWORD:-moneyplugin-local-only}
+    volumes:
+      - moneyplugin-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U moneyplugin -d moneyplugin"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+volumes:
+  moneyplugin-db:
