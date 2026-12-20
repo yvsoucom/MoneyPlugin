@@ -32,7 +32,8 @@ return new class extends Migration
         Schema::create('moneyplugin_ledger_transactions', function (Blueprint $table): void {
             $table->bigIncrements('id');
             $table->uuid('transaction_uuid')->unique();
-            $table->string('idempotency_key', 191)->unique();
+            $table->string('core_user_id', 191);
+            $table->string('idempotency_key', 191);
             $table->string('transaction_type', 48);
             $table->string('status', 24)->default('pending');
             $table->string('source_type', 48)->nullable();
@@ -40,6 +41,8 @@ return new class extends Migration
             $table->string('description', 500)->nullable();
             $table->timestamp('posted_at')->nullable();
             $table->timestamps();
+            $table->unique(['core_user_id', 'idempotency_key'], 'mp_ledger_owner_idempotency_uq');
+            $table->index(['core_user_id', 'created_at'], 'mp_ledger_owner_created_idx');
             $table->index(['source_type', 'source_reference'], 'mp_ledger_source_idx');
         });
 
