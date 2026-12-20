@@ -35,6 +35,12 @@ class PluginServiceProvider extends ServiceProvider
 {
     public function boot()
     {
+        // Core must never boot plugin routes, views, or services in-process.
+        // Only the future isolated runtime may opt in after its boundary is verified.
+        if (config('moneyplugin.runtime.isolated', false) !== true) {
+            return;
+        }
+
         // Check for enabled.flag file
         if (!file_exists(__DIR__ . '/../enabled.flag')) {
             return; // ❌ Plugin is disabled
@@ -45,9 +51,9 @@ class PluginServiceProvider extends ServiceProvider
             require __DIR__ . '/../routes/routes.php';
         });
 
-        // Load only the isolated financial schema. Historical migrations in the parent
-        // directory are retained for reference and must never be auto-run.
-        $this->loadMigrationsFrom(__DIR__ . '/../database/migrations/isolated');
+        // Do not register migrations with the host Laravel migration repository.
+        // The isolated runtime must invoke database/migrations/isolated explicitly
+        // using its dedicated MoneyPlugin database connection.
 
         $this->publishes([
             __DIR__ . '/../config/alipay.php' => config_path('alipay.php'),
