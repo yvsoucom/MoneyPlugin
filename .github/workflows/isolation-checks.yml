@@ -3,11 +3,10 @@ name: MoneyPlugin isolation checks
 on:
   push:
     branches:
-      - feature/rest-api-isolation
+      - dev-4
       - feature/standalone-dev-runtime
   pull_request:
     branches:
-      - main
       - dev-4
 
 permissions:
