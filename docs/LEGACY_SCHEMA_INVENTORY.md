@@ -7,7 +7,7 @@ This inventory records the legacy schema observed in the existing MoneyPlugin br
 - The plugin service provider does not register migrations with the host Laravel migration repository.
 - Existing historical migrations remain in `database/migrations` for source archaeology only. They are not loaded by the provider and must never be passed to Laravel's automatic migration loader.
 - The new financial foundation migration is placed in `database/migrations/isolated` and creates only MoneyPlugin-owned tables. It has no Core foreign keys and must be invoked explicitly by a verified isolated MoneyPlugin migration runner using its dedicated database connection.
-- The provider fails closed by default: `moneyplugin.runtime.isolated` defaults to `false`, so Core does not boot MoneyPlugin routes, views, or services in-process.
+- The provider fails closed by default: `moneyplugin.runtime.isolated` and `moneyplugin.runtime.routes_enabled` both default to `false`, so Core does not boot MoneyPlugin routes, views, or services in-process. The routes gate must remain off because the existing balance/admin controllers still reference legacy data models and have not been replaced.
 - No old table is dropped, renamed in a live database, or modified by this source-tree change.
 
 ## Observed legacy sources and incompatibilities

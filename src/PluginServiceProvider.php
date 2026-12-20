@@ -37,7 +37,8 @@ class PluginServiceProvider extends ServiceProvider
     {
         // Core must never boot plugin routes, views, or services in-process.
         // Only the future isolated runtime may opt in after its boundary is verified.
-        if (config('moneyplugin.runtime.isolated', false) !== true) {
+        if (config('moneyplugin.runtime.isolated', false) !== true
+            || config('moneyplugin.runtime.routes_enabled', false) !== true) {
             return;
         }
 
