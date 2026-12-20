@@ -27,9 +27,9 @@
 
 declare(strict_types=1);
 
-namespace Plugins\\MoneyPlugin\\src;
+namespace Plugins\MoneyPlugin\src;
 
-use Illuminate\\Support\\ServiceProvider;
+use Illuminate\Support\ServiceProvider;
 
 /**
  * Legacy provider kept inert.
