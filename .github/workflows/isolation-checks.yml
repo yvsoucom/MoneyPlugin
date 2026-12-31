@@ -21,6 +21,10 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
+      - name: Resolve Composer dependencies
+        run: composer update --no-interaction --prefer-dist
+      - name: Validate Composer metadata
+        run: composer validate --no-check-publish
       - name: Run unit tests
         run: vendor/bin/phpunit tests/Unit
       - name: Check isolated services, migration, provider, and quarantined routes
