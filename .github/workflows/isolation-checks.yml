@@ -21,6 +21,8 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
+      - name: Run unit tests
+        run: vendor/bin/phpunit tests/Unit
       - name: Check isolated services, migration, provider, and quarantined routes
         run: |
           set -eu
