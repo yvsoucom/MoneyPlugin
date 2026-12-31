@@ -32,6 +32,7 @@ jobs:
           set -eu
           for file in \
             runtime/router.php \
+            runtime/register.php \
             src/Services/MoneyPluginDatabase.php \
             src/Services/PluginRegistrationClient.php \
             src/Services/CoreApiClient.php \
