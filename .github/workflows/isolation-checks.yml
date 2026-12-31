@@ -26,7 +26,7 @@ jobs:
       - name: Validate Composer metadata
         run: composer validate --no-check-publish
       - name: Run unit tests
-        run: vendor/bin/phpunit tests/Unit
+        run: vendor/bin/phpunit --bootstrap vendor/autoload.php tests/Unit
       - name: Check isolated services, migration, provider, and quarantined routes
         run: |
           set -eu
