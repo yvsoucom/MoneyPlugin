@@ -12,7 +12,7 @@ if (PHP_SAPI !== 'cli') {
 
 require_once dirname(__DIR__) . '/vendor/autoload.php';
 
-use Plugins\MoneyPlugin\src\Services\PluginRegistrationClient;
+use Yvsou\PluginSdk\RegistrationClient;
 
 $mode = $argv[1] ?? 'poll';
 $scopes = array_values(array_filter(array_map('trim', explode(',', (string) (getenv('PLUGIN_REQUESTED_SCOPES') ?: 'identity.read,posts.read')))));
