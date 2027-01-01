@@ -51,7 +51,7 @@ Configure:
 - `PLUGIN_CORE_PUBLIC_KEY`: the base64url Ed25519 Core public key, provisioned and pinned out-of-band. Do not trust a key merely because it is returned in a registration response.
 - `PLUGIN_IDENTITY_FILE`: absolute path for the durable identity file. The development Compose file mounts a persistent volume at `/opt/plugin/storage` and sets this path; the SDK writes the file with mode `0600`.
 
-The application can use `PluginRegistrationClient` to submit a signed registration once, then call `poll()` from its existing scheduler. Polling is outbound and short-lived; a pending request can remain pending for days or months without holding a connection open. The client persists its Ed25519 keypair and registration ID, verifies Core receipts against the pinned Core key, and fails closed if the identity file is corrupt.
+The standalone runtime uses `Yvsou\\PluginSdk\\RegistrationClient` to submit a signed registration once, then call `poll()` from its existing scheduler. Polling is outbound and short-lived; a pending request can remain pending for days or months without holding a connection open. The client persists its Ed25519 keypair and registration ID, verifies Core receipts against the pinned Core key, and fails closed if the identity file is corrupt.
 
 After Core has separately approved the registration and an administrator has explicitly enabled it, `issueCredential()` obtains a short-lived registration-bound bearer. `CoreApiClient::identity()` and `CoreApiClient::posts()` use that bearer together with a fresh Ed25519 request signature. The plugin never sends a browser user's bearer token to Core.
 
@@ -62,13 +62,13 @@ Approval does not enable API access. Disabled or revoked identities cannot obtai
 After provisioning the pinned Core public key and HTTPS origin, run the one-time registration command from the plugin repository:
 
 ```sh
-php runtime/register.php register
+docker compose -f docker-compose.dev.yml exec app php runtime/register.php register
 ```
 
 Schedule the following command using the plugin application's existing scheduler while approval is pending:
 
 ```sh
-php runtime/register.php poll
+docker compose -f docker-compose.dev.yml exec app php runtime/register.php poll
 ```
 
-The poll command is short-lived and makes one signed outbound request; it does not hold a connection open. Use a persisted scheduler/backoff policy (for example 1 minute, 5 minutes, 15 minutes, then hourly) so pending requests can safely remain pending for long periods. Both commands print only the registration ID, status, and approved scopes; they never print private keys or bearer credentials.
+The poll command is short-lived and makes one signed outbound request; it does not hold a connection open. Use a persisted scheduler/backoff policy (for example 1 minute, 5 minutes, 15 minutes, then hourly) so pending requests can safely remain pending for long periods. After the HTTPS endpoint is deployed and reachable from Core, set `PLUGIN_PUBLIC_BASE_URL` and publish its signed metadata with `docker compose -f docker-compose.dev.yml exec app php bin/publish-runtime-metadata.php`. Both registration commands print only the registration ID, status, and approved scopes; they never print private keys or bearer credentials.
