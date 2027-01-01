@@ -149,6 +149,18 @@ try {
                 return (int) $statement->fetchColumn();
             },
         ],
+        [
+            ['id' => 'finance', 'label' => 'Finance', 'children' => [
+                ['id' => 'accounts', 'label' => 'Account summary', 'action' => 'account-summary'],
+            ]],
+        ],
+        [
+            'account-summary' => static function (array $arguments, array $claims): string {
+                $db = database();
+                ensureFinancialTables($db);
+                return renderAccountSummary($db, (int) $claims['subject_id']);
+            },
+        ],
     );
 
     $headers = function_exists('getallheaders') ? getallheaders() : [];
