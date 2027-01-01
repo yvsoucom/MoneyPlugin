@@ -8,7 +8,7 @@ declare(strict_types=1);
 namespace Plugins\MoneyPlugin\src\Services;
 
 use RuntimeException;
-use Yvsou\\PluginSdk\\DelegationVerifier;
+use Yvsou\PluginSdk\DelegationVerifier;
 
 /** Signed, registration-bound Core API access. Browser user tokens are never accepted here. */
 final class CoreApiClient
