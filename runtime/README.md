@@ -5,11 +5,12 @@ MoneyPlugin runs in a separate PHP process with its own PostgreSQL database. It 
 ## Start
 
 ```sh
-CORE_API_BASE_URL=https://core.example.com docker compose -f docker-compose.dev.yml up --build -d
-curl http://127.0.0.1:8082/healthz
+CORE_API_BASE_URL=https://core.example.com \\
+PLUGIN_CORE_PUBLIC_KEY='[pinned-base64url-core-public-key]' \\
+docker compose -f docker-compose.dev.yml up --build -d
 ```
 
-Set `CORE_API_BASE_URL` to the HTTPS Core origin. TLS peer and hostname verification are enabled. Override the development database password outside local development.
+Set `CORE_API_BASE_URL` to the HTTPS Core origin and `PLUGIN_CORE_PUBLIC_KEY` to the Core Ed25519 public key provisioned out-of-band. TLS peer and hostname verification are enabled. Override the development database password outside local development. The app image installs the SDK dependency from the pinned Composer package reference.
 
 ## Implemented REST operations
 
@@ -28,6 +29,10 @@ Account provisioning/mutation, ledger posting, balance calculation, payment orde
 
 Keep the Core MoneyPlugin instance disabled until the full plugin-to-Core authorization contract, immutable ledger posting, idempotent settlement, webhook signature verification, and reconciliation tests are complete.
 
+## Availability and process ownership
+
+The plugin intentionally exposes no `/healthz`, `/api/health`, or `/internal/healthz` endpoint. Core does not poll or monitor this process. The plugin operator's process manager or infrastructure platform owns restarts, logs, and availability monitoring. A failed delegated request is handled as an individual request failure.
+
 ## Stop
 
 ```sh
@@ -38,13 +43,13 @@ Add `-v` only when intentionally deleting the local development database.
 
 ## Core registration identity (new protocol)
 
-The runtime-side Core client uses the Ed25519 registration protocol. It is independent of the plugin's HTTP server process and stores its private identity outside the web root.
+The isolated HTTP router and registration CLI both use the versioned public `yvsou/plugin-sdk` package. The router delegates request parsing, scope enforcement, and shortcode/filter dispatch to `PluginApiKernel`; its Core introspection callback uses the SDK's signed Ed25519 request transport. No plugin health endpoint is exposed. Process supervision and availability monitoring belong exclusively to the plugin operator. The runtime-side Core client uses the Ed25519 registration protocol. It is independent of the plugin's HTTP server process and stores its private identity outside the web root.
 
 Configure:
 
 - `CORE_API_BASE_URL`: the HTTPS Core origin (no path, query, or credentials).
 - `PLUGIN_CORE_PUBLIC_KEY`: the base64url Ed25519 Core public key, provisioned and pinned out-of-band. Do not trust a key merely because it is returned in a registration response.
-- `PLUGIN_IDENTITY_FILE`: optional absolute path for the durable identity file. The default is under the plugin storage directory; the file is written with mode `0600`.
+- `PLUGIN_IDENTITY_FILE`: absolute path for the durable identity file. The development Compose file mounts a persistent volume at `/opt/plugin/storage` and sets this path; the SDK writes the file with mode `0600`.
 
 The application can use `PluginRegistrationClient` to submit a signed registration once, then call `poll()` from its existing scheduler. Polling is outbound and short-lived; a pending request can remain pending for days or months without holding a connection open. The client persists its Ed25519 keypair and registration ID, verifies Core receipts against the pinned Core key, and fails closed if the identity file is corrupt.
 
