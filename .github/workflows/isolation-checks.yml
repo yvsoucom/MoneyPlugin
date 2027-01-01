@@ -47,3 +47,15 @@ jobs:
           do
             php -l "$file"
           done
+      - name: Verify SDK-only HTTP boundary and absence of health endpoints
+        run: |
+          set -eu
+          grep -q 'new PluginApiKernel' runtime/router.php
+          grep -q 'introspectDelegation' runtime/router.php
+          ! grep -Eq 'healthz|api/health' runtime/router.php
+          php -l runtime/router.php
+          php -l runtime/register.php
+          php -l bin/publish-runtime-metadata.php
+          composer validate --no-check-publish runtime/composer.json
+      - name: Build standalone runtime image
+        run: docker build --file runtime/Dockerfile --tag moneyplugin-runtime-ci .
