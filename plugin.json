@@ -2,11 +2,17 @@
   "name": "MoneyPlugin",
   "version": "1.0.0",
   "type": "plugin",
-  "description": "MoneyPlugin that pay money via several ways.",
+  "description": "Independent MoneyPlugin runtime. Core integration is API-only.",
+  "api": {
+    "protocol": "yvsou-plugin-api-v1",
+    "shortcode_endpoint": "/api/v1/core/shortcodes/render",
+    "filter_endpoint": "/api/v1/core/filters/apply"
+  },
   "shortcodes": {
-    "paySem": "pay_sem_handler",
-    "payVip": "pay_vip_handler",
-    "balance": "user_balance_handler"
+    "account-summary": "account-summary"
+  },
+  "filters": {
+    "account-count": "account-count"
   },
   "menus": {
     "name": "Payment and Balance",
